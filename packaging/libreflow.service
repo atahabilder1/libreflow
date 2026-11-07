@@ -1,0 +1,18 @@
+[Unit]
+Description=LibreFlow voice keyboard
+Documentation=https://github.com/atahabilder1/libreflow
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+Environment=DISPLAY=@DISPLAY@
+Environment=PYTHONUNBUFFERED=1
+ExecStart=@BIN@
+# Put Caps Lock back to normal even if LibreFlow crashed.
+ExecStopPost=-/bin/sh -c 'xmodmap -e "keycode 66 = Caps_Lock" -e "add Lock = Caps_Lock"'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

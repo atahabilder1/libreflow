@@ -1,0 +1,57 @@
+# LibreFlow configuration
+# Copy to ~/.config/libreflow/config.toml (install.sh does this for you).
+# Every option is optional; the values below are the defaults.
+
+[model]
+# "auto" picks large-v3 on an NVIDIA GPU and "small" on CPU.
+# Any faster-whisper model works: tiny, base, small, medium, large-v3,
+# distil-large-v3, or a path to a converted model.
+name = "auto"
+device = "auto"          # auto | cuda | cpu
+compute_type = "auto"    # auto | float16 | int8_float16 | int8
+beam_size = 5
+
+[audio]
+# Input device name or index (see `libreflow --list-mics`). Empty = system default.
+microphone = ""
+# After you let go of the key, keep listening while you're still talking,
+# but never longer than this many seconds.
+release_tail = 1.0
+# How many 100 ms chunks of quiet end the recording after release.
+quiet_chunks = 2
+# Quiet mics are boosted up to this factor before transcription.
+max_gain = 20.0
+
+[typing]
+# Milliseconds between characters. Higher is slower and easier to read along.
+delay_ms = 20
+# Insert a space when a new dictation continues in the same window and
+# nothing was typed or clicked in between.
+auto_space = true
+
+[overlay]
+enabled = true
+
+[vocabulary]
+# Names and terms Whisper tends to misspell.
+words = []
+
+[logging]
+# Log the transcribed text. Off by default: the journal keeps it on disk.
+transcripts = false
+
+# One [[hotkey]] block per push-to-talk key.
+# key: caps_lock, left_alt, right_alt, left_ctrl, right_ctrl, right_super,
+#      menu, scroll_lock, pause, or a raw X keycode.
+# language: a Whisper language code ("en", "bn", "de", ...) or "auto".
+# hold: seconds the key must be held before recording counts, so normal
+#       taps and shortcuts like Alt+Tab keep working.
+[[hotkey]]
+key = "caps_lock"
+language = "en"
+hold = 0.35
+
+# [[hotkey]]
+# key = "left_alt"
+# language = "bn"
+# hold = 0.5
