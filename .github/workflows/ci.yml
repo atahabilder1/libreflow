@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # The unit tests only cover pure logic, so skip the heavy runtime
+      # dependencies (faster-whisper, PortAudio, GTK).
+      - run: pip install numpy pytest ruff "tomli; python_version < '3.11'"
+      - run: ruff check .
+      - run: PYTHONPATH=. pytest -q
+      - run: bash -n install.sh && bash -n uninstall.sh
