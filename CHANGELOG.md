@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- `libreflow setup`: guided setup that detects the GPU (VRAM, CUDA),
+  RAM and CPU, recommends a model, configures languages and the mic (with a
+  live level test) and downloads the model; `install.sh` runs it on first
+  install
+- `libreflow models` / `libreflow use <model>` to list and switch models,
+  including `large-v3-turbo` and `distil-large-v3.5`
+- `libreflow mics` and `libreflow check` subcommands (old `--list-mics` and
+  `--check-config` flags still work)
+
 ## 0.1.0 (2026-11-07)
 
 First public release.

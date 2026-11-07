@@ -3,6 +3,7 @@
 #
 #   ./install.sh               install and start the background service
 #   ./install.sh --no-service  install only; run `libreflow` yourself
+#   ./install.sh --setup       re-run the setup questions even if configured
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,10 +14,12 @@ CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/libreflow"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 
 SERVICE=1
+SETUP=0
 for arg in "$@"; do
     case "$arg" in
         --no-service) SERVICE=0 ;;
-        -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
+        --setup) SETUP=1 ;;
+        -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
         *) echo "unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -98,11 +101,16 @@ EOF
 chmod +x "$BIN"
 
 mkdir -p "$CONF_DIR"
-if [ ! -f "$CONF_DIR/config.toml" ]; then
-    cp "$SRC/config.example.toml" "$CONF_DIR/config.toml"
-    say "Wrote default config to $CONF_DIR/config.toml"
+if [ "$SETUP" = 1 ] || [ ! -f "$CONF_DIR/config.toml" ]; then
+    if [ -t 0 ] && [ -t 1 ]; then
+        say "Running setup"
+        "$BIN" setup
+    else
+        cp "$SRC/config.example.toml" "$CONF_DIR/config.toml"
+        say "Wrote default config to $CONF_DIR/config.toml (run 'libreflow setup' to customise)"
+    fi
 else
-    say "Keeping existing config at $CONF_DIR/config.toml"
+    say "Keeping existing config at $CONF_DIR/config.toml (run 'libreflow setup' to change it)"
 fi
 
 if [ "$SERVICE" = 1 ]; then

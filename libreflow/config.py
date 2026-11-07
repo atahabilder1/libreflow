@@ -130,6 +130,50 @@ def from_dict(data: dict) -> Config:
     return cfg
 
 
+def _toml_value(value) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, list):
+        return "[" + ", ".join(_toml_value(v) for v in value) + "]"
+    if value is None:
+        return '""'
+    escaped = str(value).replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def to_toml(cfg: Config) -> str:
+    lines = [
+        "# LibreFlow configuration. All options are documented in",
+        "# https://github.com/atahabilder1/libreflow/blob/main/config.example.toml",
+        "",
+    ]
+    for section, options in _SECTIONS.items():
+        lines.append(f"[{section}]")
+        for key, attr in options.items():
+            lines.append(f"{key} = {_toml_value(getattr(cfg, attr))}")
+        lines.append("")
+    for h in cfg.hotkeys:
+        lines += [
+            "[[hotkey]]",
+            f"key = {_toml_value(h.key)}",
+            f"language = {_toml_value(h.language)}",
+            f"hold = {_toml_value(h.hold)}",
+            "",
+        ]
+    return "\n".join(lines)
+
+
+def save(cfg: Config, path: Path | None = None) -> Path:
+    path = Path(path) if path else CONFIG_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        path.with_suffix(".toml.bak").write_bytes(path.read_bytes())
+    path.write_text(to_toml(cfg))
+    return path
+
+
 def load(path: Path | None = None) -> Config:
     path = Path(path) if path else CONFIG_PATH
     if not path.exists():

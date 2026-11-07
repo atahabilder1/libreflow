@@ -60,10 +60,44 @@ cd libreflow
 ./install.sh
 ```
 
-This creates a virtualenv in `~/.local/share/libreflow`, puts a `libreflow`
-launcher in `~/.local/bin`, writes a default config, and starts a systemd user
-service so LibreFlow runs at login. Use `./install.sh --no-service` if you'd
-rather start it yourself.
+The installer checks your GPU, then walks you through a short setup:
+
+```
+1. Your machine
+  GPU:  NVIDIA RTX A6000, 45 GB (44 GB free), usable
+  CPU:  24 threads    RAM: 62 GB    Session: x11
+
+2. Languages
+  Language for Caps Lock [en]:
+  Add a second language on Left Alt? (y/N): y
+  Language for Left Alt [bn]:
+
+3. Model
+   #  model                 size  speed        accuracy   notes
+   1  tiny                 75 MB  fastest      low        testing, very old machines
+   2  base                145 MB  very fast    fair       older CPUs
+   3  small               480 MB  fast         good       best CPU choice
+   4  medium              1.5 GB  medium       very good
+   5  large-v3-turbo      1.6 GB  very fast    excellent  near large-v3 quality, ~4x faster
+   6  large-v3            3.1 GB  slowest      best       most accurate  <- recommended
+  Choose a model number [6]:
+
+4. Microphone
+    0  HDA Intel PCH: ALC3246 Analog (hw:0,0)
+    6  Logitech Webcam C930e: USB Audio (hw:1,0)
+  Device number or name (Enter = system default):
+  Test it now? Speak for 4 seconds (Y/n):
+  [##########################              ]
+  Sounds good.
+```
+
+It downloads the model you picked, writes `~/.config/libreflow/config.toml`,
+and starts a systemd user service so LibreFlow runs at login. Everything
+lives in your home directory (`~/.local/share/libreflow`, `~/.local/bin`);
+the only thing that needs sudo is installing missing apt packages.
+
+Re-run the questions any time with `libreflow setup`. Use
+`./install.sh --no-service` if you'd rather start LibreFlow yourself.
 
 To update: `git pull && ./install.sh`. To remove: `./uninstall.sh`
 (add `--purge` to delete your config too).
@@ -74,13 +108,31 @@ Hold **Caps Lock**, speak, release. That's it.
 
 ```
 libreflow                 run in the foreground
-libreflow --list-mics     show input devices
-libreflow --check-config  validate the config
+libreflow setup           guided setup (hardware check, model, languages, mic)
+libreflow models          list models; marks the recommended and downloaded ones
+libreflow use <model>     switch model (downloads it if needed, restarts the service)
+libreflow mics            list input devices
+libreflow check           validate the config
 libreflow -v              debug log: per-segment confidence and timings
 
 journalctl --user -u libreflow -f      log of the background service
 systemctl --user restart libreflow     restart after editing the config
 ```
+
+## Choosing a model
+
+`libreflow setup` and `libreflow models` recommend one based on your
+hardware. The rule of thumb:
+
+| Your machine | Recommended | Why |
+|---|---|---|
+| NVIDIA GPU, 6 GB+ free VRAM | `large-v3` | Best accuracy, still fast on GPU |
+| NVIDIA GPU, 4-6 GB free | `large-v3-turbo` (or `distil-large-v3.5` for English only) | Close to large-v3, much lighter |
+| Small GPU or CPU, 8+ cores | `small` | Good accuracy with acceptable latency |
+| Older CPU | `base` | Keeps dictation responsive |
+
+English-only models are hidden when one of your hotkeys uses another
+language. Switching is one command, e.g. `libreflow use large-v3-turbo`.
 
 ## Configuration
 

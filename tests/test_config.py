@@ -58,3 +58,22 @@ def test_example_config_is_valid():
     example = Path(__file__).parent.parent / "config.example.toml"
     cfg = load(example)
     assert cfg.hotkeys[0].key == "caps_lock"
+
+
+def test_to_toml_round_trips(tmp_path):
+    from libreflow.config import save
+
+    cfg = from_dict({
+        "model": {"name": "large-v3-turbo"},
+        "audio": {"microphone": 3},
+        "vocabulary": {"words": ['Say "hi"', "C:\\path"]},
+        "hotkey": [{"key": "caps_lock", "language": "en"},
+                   {"key": "left_alt", "language": "bn", "hold": 0.5}],
+    })
+    path = save(cfg, tmp_path / "config.toml")
+    assert load(path) == cfg
+
+    cfg.model = "small"
+    save(cfg, path)
+    assert (tmp_path / "config.toml.bak").exists()
+    assert load(path).model == "small"
