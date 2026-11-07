@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "libreflow"
+dynamic = ["version"]
+description = "Open-source voice keyboard for Linux, powered by Whisper"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Anik Tahabilder" }]
+requires-python = ">=3.10"
+dependencies = [
+    "faster-whisper>=1.1",
+    "numpy>=1.24",
+    "sounddevice>=0.4.6",
+    "python-xlib>=0.33",
+    "tomli>=2.0; python_version < '3.11'",
+]
+# PyGObject (GTK) and pycairo come from the system packages; see install.sh.
+classifiers = [
+    "Environment :: X11 Applications :: GTK",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+libreflow = "libreflow.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/atahabilder1/libreflow"
+Issues = "https://github.com/atahabilder1/libreflow/issues"
+
+[tool.setuptools]
+packages = ["libreflow"]
+
+[tool.setuptools.dynamic]
+version = { attr = "libreflow.__version__" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
